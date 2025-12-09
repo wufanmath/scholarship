@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>吳凡數學獎學金</title>
+  
+  <!-- 引入 SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <!-- 引入 Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 設定 Tailwind 以符合原本的品牌色系 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0288D1',       /* 專業深藍 */
+            'primary-light': '#B3E5FC', /* 淺藍 */
+            accent: '#29B6F6',        /* 天空藍 */
+            'btn-bg': '#039BE5',      /* 按鈕藍 */
+            'btn-hover': '#0277BD',
+            'body-bg': '#E1F5FE',     /* 極淡藍背景 */
+            'text-main': '#37474F',   /* 鐵灰文字 */
+            'border-gray': '#E0E0E0'
+          },
+          maxWidth: {
+            'app': '640px'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* === 保留原有的客製化 CSS 以維持特定元件樣式 === */
+    /* 變數仍保留供 CSS 使用，但上方 Tailwind Config 也已定義一組 */
+    :root {
+      --primary: #0288D1;
+      --primary-light: #B3E5FC;
+      --accent: #29B6F6;
+      --btn-bg: #039BE5;
+      --btn-bg-hover: #0277BD; 
+      --bg-body: #E1F5FE;
+      --bg-card: #FFFFFF;
+      --border: #E0E0E0;
+      --text: #37474F;
+      --max-width: 640px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      margin: 0; padding: 0;
+      background-color: var(--bg-body);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: var(--max-width);
+      background: var(--bg-card);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 15px rgba(2, 136, 209, 0.1);
+    }
+
+    /* === Header === */
+    header {
+      padding: 24px 24px 10px 24px;
+      background: var(--bg-card);
+    }
+    header h1 { font-size: 22px; margin: 0 0 8px 0; color: var(--primary); font-weight: 700; }
+    header p { font-size: 14px; color: #78909C; margin: 0; }
+    
+    .progress-bar { 
+      height: 6px; background: #ECEFF1; width: 100%; 
+      margin-top: 15px; border-radius: 3px; overflow: hidden; 
+    }
+    .progress-fill { height: 100%; background: var(--accent); width: 25%; transition: width 0.4s ease; }
+
+    /* === Main Content === */
+    main {
+      flex: 1;
+      padding: 24px;
+      padding-bottom: 100px; /* 留給 Footer */
+    }
+
+    h2.section-title { font-size: 18px; font-weight: 700; margin: 0 0 20px 0; color: var(--primary); }
+
+    .form-group { margin-bottom: 24px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    
+    /* 輸入框樣式 */
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.2s;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, textarea:focus { 
+      border-color: var(--accent); 
+      box-shadow: 0 0 0 2px rgba(41, 182, 246, 0.2);
+    }
+
+    /* === 規則確認 === */
+    .rule-check {
+      display: flex; align-items: center;
+      padding: 20px 0;
+      margin-bottom: 24px;
+      border-top: 1px solid #EEEEEE;
+      border-bottom: 1px solid #EEEEEE;
+      background: transparent;
+    }
+    .rule-check input { margin-right: 12px; transform: scale(1.2); accent-color: var(--btn-bg); }
+    .rule-check span { font-size: 15px; font-weight: 500; color: #546E7A; }
+    .link { color: var(--btn-bg); text-decoration: none; cursor: pointer; font-weight: bold; border-bottom: 1px dashed var(--btn-bg); }
+
+    /* 選擇題卡片 */
+    .radio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .radio-grid.col-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .radio-card { position: relative; }
+    .radio-card input { position: absolute; opacity: 0; width:0; height:0; }
+    .radio-card label {
+      display: flex; justify-content: center; align-items: center;
+      padding: 12px 4px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; color: #78909C; cursor: pointer; transition: all 0.2s;
+      background: #fff; text-align: center;
+    }
+    .radio-card input:checked + label {
+      border-color: var(--btn-bg); 
+      background-color: var(--primary-light); 
+      color: var(--primary); 
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(3, 155, 229, 0.15);
+    }
+
+    /* === 排名/人數 分隔設計 === */
+    .row-split { 
+      display: flex; gap: 10px; align-items: center; 
+    }
+    .row-split > div { flex: 1; } /* 讓包覆輸入框的 div 均分寬度 */
+    .row-split input { width: 100%; } /* 確保輸入框填滿 wrapper */
+    .slash-sep { color: #B0BEC5; font-size: 18px; font-weight: 300; user-select: none; margin-top: 25px; /* 對齊輸入框 */ }
+    
+    /* 用於有小標題的輸入框包裝 */
+    .input-wrapper label {
+      font-size: 12px; color: #90A4AE; margin-bottom: 4px;
+    }
+
+    /* 科目卡片 */
+    .subject-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+    .subject-info h3 { margin: 0 0 6px 0; font-size: 16px; color: var(--primary); }
+    .subject-info p { margin: 0; font-size: 13px; color: #78909C; }
+    .btn-del { color: #B0BEC5; font-size: 22px; padding: 8px; cursor: pointer; transition: color 0.2s; }
+    .btn-del:hover { color: #EF5350; }
+
+    /* Footer Buttons */
+    .footer-action {
+      position: fixed; bottom: 0; width: 100%; max-width: var(--max-width);
+      background: #fff; padding: 16px 24px; 
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+      display: flex; gap: 12px; z-index: 10;
+    }
+    .btn { 
+      flex: 1; padding: 14px; border: none; 
+      border-radius: 16px; /* 改為大圓角方塊，非膠囊型 */
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; 
+    }
+    .btn-primary { background: var(--btn-bg); color: #fff; box-shadow: 0 4px 10px rgba(3, 155, 229, 0.3); }
+    .btn-primary:active { background: var(--btn-bg-hover); transform: translateY(1px); }
+    .btn-secondary { background: #fff; color: #78909C; border: 1px solid #CFD8DC; }
+    
+    .btn-add-sub { 
+      width: 100%; background: #F5F5F5; color: var(--primary); 
+      padding: 16px; border-radius: 12px; margin-top: 10px; 
+      border: 1px dashed var(--primary); font-weight: bold; cursor: pointer;
+    }
+    .btn-add-sub:active { background: #E1F5FE; }
+
+    /* Upload */
+    .upload-area {
+      border: 2px dashed #B0BEC5; border-radius: 12px; padding: 30px; text-align: center; background: #FAFAFA;
+      position: relative; margin-top: 10px; transition: all 0.2s;
+    }
+    .upload-area.active { border-color: var(--accent); background: #E1F5FE; }
+    .upload-area input { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor: pointer; }
+
+    /* Page Transition */
+    .page { display: none; opacity: 0; transition: opacity 0.3s; }
+    .page.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+    @keyframes slideUp { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Loading */
+    #loading {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: rgba(255,255,255,0.95); z-index: 99;
+      display: none; justify-content: center; align-items: center; flex-direction: column;
+    }
+    .spinner { 
+      width: 40px; height: 40px; border: 4px solid #E1F5FE; 
+      border-top-color: var(--btn-bg); border-radius: 50%; 
+      animation: spin 0.8s linear infinite; 
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* === SweetAlert 自定義樣式 === */
+    .swal2-popup {
+      border-radius: 24px !important; /* 加大圓角 */
+    }
+    .swal2-styled {
+      border-radius: 12px !important; /* 按鈕加大圓角 */
+    }
+
+    /* === 成功頁面樣式 === */
+    #pageSuccess {
+      text-align: center;
+      padding-top: 40px;
+    }
+    .success-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  
+  <header>
+    <h1 style="margin-bottom:0 ;" >吳凡數學獎學金</h1>
+    <p>114學年第一學期 第二次段考</p>
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  </header>
+
+  <main>
+    
+    <!-- PAGE 1: 基本資料 -->
+    <div id="page1" class="page active">
+      <div class="rule-check" style="padding: 10px 0;">
+        <input type="checkbox" id="agreed">
+        <span onclick="document.getElementById('agreed').click()">我已瞭解 <span class="link" onclick="event.preventDefault(); showRules()">《吳凡數學獎學金申請辦法》</span></span>
+      </div>
+
+      <div class="form-group">
+        <label>申請人姓名</label>
+        <input type="text" id="name" placeholder="您的姓名">
+      </div>
+
+      <div class="form-group">
+        <label>就讀學校</label>
+        <input type="text" id="school" placeholder="例如：建國中學">
+      </div>
+
+      <div class="form-group">
+        <label>就讀班級</label>
+        <input type="text" id="classVal" placeholder="例如：203">
+      </div>
+
+      <div class="form-group">
+        <label>就讀類組</label>
+        <div class="radio-grid">
+          <div class="radio-card"><input type="radio" name="group" value="第一類組" id="g1"><label for="g1">第一類組</label></div>
+          <div class="radio-card"><input type="radio" name="group" value="第二類組" id="g2"><label for="g2">第二類組</label></div>
+          <div class="radio-card"><input type="radio" name="group" value="第三類組" id="g3"><label for="g3">第三類組</label></div>
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 30px;">排名資訊</h2>
+      
+      <div class="form-group">
+        <label>班級排名 (名次 / 人數)</label>
+        <div class="row-split">
+          <div class="input-wrapper"><input type="number" id="rankClass" placeholder="總成績班排"></div>
+          <span class="slash-sep">/</span>
+          <div class="input-wrapper"><input type="number" id="totalClass" placeholder="班級人數"></div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>類組排名 (名次 / 人數)</label>
+        <div class="row-split">
+          <div class="input-wrapper"><input type="number" id="rankGroup" placeholder="總成績類排"></div>
+          <span class="slash-sep">/</span>
+          <div class="input-wrapper"><input type="number" id="totalGroup" placeholder="類組人數"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>校級排名 (名次 / 人數)</label>
+        <div class="row-split">
+          <div class="input-wrapper"><input type="number" id="rankSchool" placeholder="總成績校排"></div>
+          <span class="slash-sep">/</span>
+          <div class="input-wrapper"><input type="number" id="totalSchool" placeholder="年級人數"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: 科目總覽 -->
+    <div id="page2" class="page">
+      <h2 class="section-title">已申請科目 <span id="subjectCountText" style="font-size:14px; color:#90A4AE; font-weight:400;">(已申請 0 科)</span></h2>
+      <div id="subjectList"></div>
+      <button class="btn btn-add-sub" onclick="openAddModal()">+ 新增申請科目</button>
+      <p style="font-size:12px; color:#90A4AE; margin-top:20px; text-align: center;">
+        欲申請數學課校排名第一名者，請洽櫃檯！
+      </p>
+    </div>
+
+    <!-- PAGE 3: 心得感想 -->
+    <div id="page3" class="page">
+      <h2 class="section-title">最後一步：學習心得</h2>
+      <p style="color:#78909C; font-size:14px; margin-bottom:20px;">請簡短分享一下您的學習建議或感想，幫助我們做得更好。</p>
+      
+      <div class="form-group">
+        <label>心得感想 (50-100字)</label>
+        <textarea id="feedback" rows="8" placeholder="請在此輸入..." oninput="checkWordCount(this)"></textarea>
+        <div style="text-align:right; font-size:12px; color:#90A4AE; margin-top:5px;">
+          字數：<span id="charCount">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE ADD: 新增科目 (Modal) -->
+    <div id="pageAdd" class="page">
+      <h2 class="section-title">新增科目資料</h2>
+
+      <div class="form-group">
+        <label>申請科目</label>
+        <div class="radio-grid">
+          <div class="radio-card"><input type="radio" name="subName" value="總成績" id="s1"><label for="s1">總成績</label></div>
+          <div class="radio-card"><input type="radio" name="subName" value="數學" id="s2"><label for="s2">數學</label></div>
+          <div class="radio-card"><input type="radio" name="subName" value="英文" id="s3"><label for="s3">英文</label></div>
+          <div class="radio-card"><input type="radio" name="subName" value="國文" id="s4"><label for="s4">國文</label></div>
+          <div class="radio-card"><input type="radio" name="subName" value="物理" id="s5"><label for="s5">物理</label></div>
+          <div class="radio-card"><input type="radio" name="subName" value="化學" id="s6"><label for="s6">化學</label></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>該科/總分排名</label>
+        <div class="radio-grid">
+          <div class="radio-card"><input type="radio" name="subRank" value="第一名" id="r1"><label for="r1">第一名</label></div>
+          <div class="radio-card"><input type="radio" name="subRank" value="第二名" id="r2"><label for="r2">第二名</label></div>
+          <div class="radio-card"><input type="radio" name="subRank" value="第三名" id="r3"><label for="r3">第三名</label></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="row-split" style="align-items: flex-start;">
+          <div class="input-wrapper">
+            <label>分數 <span style="color:#EF5350">*</span></label>
+            <input type="number" id="subScore" placeholder="例如 90">
+          </div>
+          <span class="slash-sep" style="opacity:0;">/</span>
+          <div class="input-wrapper">
+            <label>班平均 (選填)</label>
+            <input type="number" id="subAvg" placeholder="例如 75">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>上傳證明圖片</label>
+        <div class="upload-area" id="dropZone">
+          <div style="font-size:32px; margin-bottom:10px;">📷</div>
+          <div id="fileName" style="font-size:14px; color:#78909C;">點擊選擇圖片</div>
+          <input type="file" id="subFile" accept="image/*" onchange="handleFile(this)">
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE SUCCESS: 送出成功頁面 (New) -->
+    <div id="pageSuccess" class="page">
+      <div class="success-icon">🎉</div>
+      <h2 style="color:var(--primary); margin-bottom:10px;">申請已送出！</h2>
+      <p style="color:#546E7A; line-height:1.6;">
+        我們已收到您的申請資料。<br>
+        審核結果將會另行通知，感謝您的填寫。
+      </p>
+      <div style="margin-top:40px;">
+        <button class="btn btn-secondary" onclick="location.reload()" style="max-width:200px;">返回首頁</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer Actions -->
+  <div class="footer-action" id="footer1">
+    <button class="btn btn-primary" onclick="nav(2)">下一步</button>
+  </div>
+
+  <div class="footer-action" id="footer2" style="display:none;">
+    <button class="btn btn-secondary" onclick="nav(1)">上一步</button>
+    <button class="btn btn-primary" onclick="validatePage2()">下一步</button>
+  </div>
+
+  <div class="footer-action" id="footer3" style="display:none;">
+    <button class="btn btn-secondary" onclick="nav(2)">上一步</button>
+    <button class="btn btn-primary" onclick="submitForm()">確認送出</button>
+  </div>
+
+  <div class="footer-action" id="footerAdd" style="display:none;">
+    <button class="btn btn-secondary" onclick="nav(2)">取消</button>
+    <button class="btn btn-primary" onclick="saveSubject()">確認新增</button>
+  </div>
+
+</div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p style="margin-top:15px; font-weight:bold; color:#0288D1;">資料處理中...</p>
+</div>
+
+<script>
+  // ================= 設定區 =================
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzzU1mz5gmxnODmsN1g94nlvixYWMSlGm-A4zJhBufQJMbjJQ-XjYHUUaRbLP4lL0-qgA/exec";
+  // ==========================================
+
+  let subjects = [];
+  let tempImg = null;
+
+  function nav(page) {
+    if (page === 2 && !validateP1()) return;
+
+    document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.footer-action').forEach(el => el.style.display = 'none');
+
+    const pageId = (page === 'add') ? 'pageAdd' : 
+                   (page === 'success') ? 'pageSuccess' : ('page' + page);
+    
+    document.getElementById(pageId).classList.add('active');
+    
+    // 更新進度條
+    let p = '0%';
+    if(page === 1) p = '33%';
+    if(page === 2) p = '66%';
+    if(page === 3) p = '100%';
+    if(page === 'add') p = '66%';
+    if(page === 'success') p = '100%';
+    document.getElementById('progress').style.width = p;
+
+    // Footer 控制
+    if (page === 1) document.getElementById('footer1').style.display = 'flex';
+    if (page === 2) {
+      document.getElementById('footer2').style.display = 'flex';
+      renderList();
+    }
+    if (page === 3) document.getElementById('footer3').style.display = 'flex';
+    if (page === 'add') document.getElementById('footerAdd').style.display = 'flex';
+    // Success page has no footer, handled inside the page div
+    
+    window.scrollTo(0,0);
+  }
+
+  function openAddModal() {
+    document.querySelectorAll('#pageAdd input[type=radio]').forEach(e => e.checked = false);
+    document.getElementById('subScore').value = '';
+    document.getElementById('subAvg').value = '';
+    document.getElementById('subFile').value = '';
+    document.getElementById('fileName').textContent = '點擊選擇圖片';
+    document.getElementById('dropZone').classList.remove('active');
+    tempImg = null;
+    nav('add');
+  }
+
+  function validateP1() {
+    if(!document.getElementById('agreed').checked) return alertMsg('請先勾選已瞭解申請辦法');
+    const ids = ['name', 'school', 'classVal'];
+    for(let id of ids) if(!document.getElementById(id).value) return alertMsg('請填寫基本資料');
+    if(!document.querySelector('input[name="group"]:checked')) return alertMsg('請選擇類組');
+    return true;
+  }
+
+  function validatePage2() {
+    if(subjects.length === 0) return alertMsg('請至少新增一個申請科目');
+    nav(3);
+  }
+
+  function checkWordCount(el) {
+    const len = el.value.length;
+    document.getElementById('charCount').textContent = len;
+    if(len < 50 || len > 100) document.getElementById('charCount').style.color = '#EF5350';
+    else document.getElementById('charCount').style.color = '#66BB6A';
+  }
+
+  function handleFile(input) {
+    const f = input.files[0];
+    if(!f) return;
+    if(f.size > 5*1024*1024) return alertMsg('圖片太大，請小於 5MB');
+    
+    document.getElementById('dropZone').classList.add('active');
+    document.getElementById('fileName').textContent = f.name;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      tempImg = {
+        fileName: f.name, mimeType: f.type,
+        data: e.target.result.split(',')[1]
+      };
+    };
+    reader.readAsDataURL(f);
+  }
+
+  function saveSubject() {
+    const sub = document.querySelector('input[name="subName"]:checked')?.value;
+    const rank = document.querySelector('input[name="subRank"]:checked')?.value;
+    const sc = document.getElementById('subScore').value;
+    const avg = document.getElementById('subAvg').value; // 選填
+
+    if(!sub || !rank || !sc) return alertMsg('請填寫科目、排名與分數');
+    if(!tempImg) return alertMsg('請上傳圖片');
+
+    subjects.push({
+      subjectName: sub, rank: rank, score: sc, 
+      classAvg: avg || '', // 若沒填則為空字串
+      imageData: tempImg.data, mimeType: tempImg.mimeType, fileName: tempImg.fileName
+    });
+    nav(2);
+  }
+
+  function renderList() {
+    const box = document.getElementById('subjectList');
+    const countText = document.getElementById('subjectCountText');
+    box.innerHTML = '';
+    
+    countText.textContent = `(已申請 ${subjects.length} 科)`;
+
+    if(subjects.length === 0) {
+      box.innerHTML = '<div style="text-align:center; color:#B0BEC5; padding:30px; border: 1px dashed #CFD8DC; border-radius:8px;">尚未新增科目</div>';
+      return;
+    }
+    subjects.forEach((s, i) => {
+      const displayAvg = s.classAvg ? s.classAvg : '-';
+      const div = document.createElement('div');
+      div.className = 'subject-card';
+      div.innerHTML = `
+        <div class="subject-info">
+          <h3>${s.subjectName} (${s.rank})</h3>
+          <p>分數: ${s.score} / 平均: ${displayAvg}</p>
+        </div>
+        <div class="btn-del" onclick="delSub(${i})">×</div>
+      `;
+      box.appendChild(div);
+    });
+  }
+
+  function delSub(i) {
+    subjects.splice(i, 1);
+    renderList();
+  }
+
+  function submitForm() {
+    if(GAS_API_URL.includes("請在此填入")) return alertMsg('系統未設定正確的 API 網址');
+    
+    const feedback = document.getElementById('feedback').value.trim();
+    if(feedback.length < 50 || feedback.length > 100) {
+      return alertMsg('心得字數請介於 50 - 100 字之間');
+    }
+
+    document.getElementById('loading').style.display = 'flex';
+    
+    const payload = {
+      studentInfo: {
+        name: document.getElementById('name').value,
+        school: document.getElementById('school').value,
+        classVal: document.getElementById('classVal').value,
+        group: document.querySelector('input[name="group"]:checked').value,
+        rankClass: document.getElementById('rankClass').value,
+        totalClass: document.getElementById('totalClass').value,
+        rankSchool: document.getElementById('rankSchool').value,
+        totalSchool: document.getElementById('totalSchool').value,
+        rankGroup: document.getElementById('rankGroup').value,
+        totalGroup: document.getElementById('totalGroup').value
+      },
+      subjects: subjects,
+      feedback: feedback
+    };
+
+    fetch(GAS_API_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { "Content-Type": "text/plain;charset=utf-8" }
+    })
+    .then(response => response.json())
+    .then(res => {
+      document.getElementById('loading').style.display = 'none';
+      if (res.status === 'success') {
+        // 成功後跳轉到成功頁面
+        nav('success');
+      } else {
+        Swal.fire('失敗', res.message, 'error');
+      }
+    })
+    .catch(err => {
+      document.getElementById('loading').style.display = 'none';
+      Swal.fire('錯誤', '連線失敗', 'error');
+    });
+  }
+
+  function alertMsg(msg) {
+    Swal.fire({ 
+      title: '提示', text: msg, icon: 'warning', 
+      confirmButtonColor: '#0288D1',
+      // SweetAlert 的圓角已在 CSS 強制覆蓋，這裡保持預設即可
+    });
+    return false;
+  }
+
+  function showRules() {
+    Swal.fire({
+      title: '',
+      imageUrl: '吳凡數學段考獎學金申請辦法_20251024更新.jpg', // 改成您的圖片連結
+      imageWidth: 400, // 設定圖片寬度 (可選)
+      imageAlt: '申請辦法', // 圖片替代文字
+      confirmButtonColor: '#0288D1'
+    });
+  }
+</script>
+
+</body>
+</html>
