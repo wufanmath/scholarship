@@ -280,7 +280,7 @@
 
       <div class="form-group">
         <label>就讀學校</label>
-        <input type="text" id="school" placeholder="例如：建國中學">
+        <input type="text" id="school" placeholder="例如：豐原高中">
       </div>
 
       <div class="form-group">
@@ -300,7 +300,7 @@
       <h2 class="section-title" style="margin-top: 30px;">排名資訊</h2>
       
       <div class="form-group">
-        <label>班級排名 (名次 / 人數)</label>
+        <label>班級排名</label>
         <div class="row-split">
           <div class="input-wrapper"><input type="number" id="rankClass" placeholder="總成績班排"></div>
           <span class="slash-sep">/</span>
@@ -309,7 +309,7 @@
       </div>
       
       <div class="form-group">
-        <label>類組排名 (名次 / 人數)</label>
+        <label>類組排名</label>
         <div class="row-split">
           <div class="input-wrapper"><input type="number" id="rankGroup" placeholder="總成績類排"></div>
           <span class="slash-sep">/</span>
@@ -318,7 +318,7 @@
       </div>
 
       <div class="form-group">
-        <label>校級排名 (名次 / 人數)</label>
+        <label>校級排名</label>
         <div class="row-split">
           <div class="input-wrapper"><input type="number" id="rankSchool" placeholder="總成績校排"></div>
           <span class="slash-sep">/</span>
@@ -340,7 +340,7 @@
     <!-- PAGE 3: 心得感想 -->
     <div id="page3" class="page">
       <h2 class="section-title">最後一步：學習心得</h2>
-      <p style="color:#78909C; font-size:14px; margin-bottom:20px;">請簡短分享一下您的學習建議或感想，幫助我們做得更好。</p>
+      <p style="color:#78909C; font-size:14px; margin-bottom:20px;">請簡短分享一下您的學習建議或感想！</p>
       
       <div class="form-group">
         <label>心得感想 (50-100字)</label>
@@ -368,7 +368,7 @@
       </div>
 
       <div class="form-group">
-        <label>該科/總分排名</label>
+        <label>該科排名</label>
         <div class="radio-grid">
           <div class="radio-card"><input type="radio" name="subRank" value="第一名" id="r1"><label for="r1">第一名</label></div>
           <div class="radio-card"><input type="radio" name="subRank" value="第二名" id="r2"><label for="r2">第二名</label></div>
@@ -384,17 +384,17 @@
           </div>
           <span class="slash-sep" style="opacity:0;">/</span>
           <div class="input-wrapper">
-            <label>班平均 (選填)</label>
+            <label>班平均 </label>
             <input type="number" id="subAvg" placeholder="例如 75">
           </div>
         </div>
       </div>
 
       <div class="form-group">
-        <label>上傳證明圖片</label>
+        <label>上傳成績截圖</label>
         <div class="upload-area" id="dropZone">
           <div style="font-size:32px; margin-bottom:10px;">📷</div>
-          <div id="fileName" style="font-size:14px; color:#78909C;">點擊選擇圖片</div>
+          <div id="fileName" style="font-size:14px; color:#78909C;">點擊上傳圖片</div>
           <input type="file" id="subFile" accept="image/*" onchange="handleFile(this)">
         </div>
       </div>
@@ -565,8 +565,8 @@
       div.className = 'subject-card';
       div.innerHTML = `
         <div class="subject-info">
-          <h3>${s.subjectName} (${s.rank})</h3>
-          <p>分數: ${s.score} / 平均: ${displayAvg}</p>
+          <h3>${s.subjectName} / ${s.rank}</h3>
+          <p>分數: ${s.score} / 班平均: ${displayAvg}</p>
         </div>
         <div class="btn-del" onclick="delSub(${i})">×</div>
       `;
