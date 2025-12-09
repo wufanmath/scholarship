@@ -259,7 +259,7 @@
 <div class="app-container">
   
   <header>
-    <h1 style="margin-bottom:0 ;" >吳凡數學獎學金</h1>
+    <h1 style="margin-bottom:0 ;font-size: 25px;" >吳凡數學獎學金</h1>
     <p>114學年第一學期 第二次段考</p>
     <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
   </header>
@@ -344,7 +344,7 @@
       
       <div class="form-group">
         <label>心得感想 (50-100字)</label>
-        <textarea id="feedback" rows="8" placeholder="請在此輸入..." oninput="checkWordCount(this)"></textarea>
+        <textarea id="feedback" rows="8" placeholder="請在此輸入..." oninput="checkWordCount(this)" style="padding: 10px;"></textarea>
         <div style="text-align:right; font-size:12px; color:#90A4AE; margin-top:5px;">
           字數：<span id="charCount">0</span>
         </div>
@@ -405,8 +405,7 @@
       <div class="success-icon">🎉</div>
       <h2 style="color:var(--primary); margin-bottom:10px;">申請已送出！</h2>
       <p style="color:#546E7A; line-height:1.6;">
-        我們已收到您的申請資料。<br>
-        審核結果將會另行通知，感謝您的填寫。
+        我們已收到您的申請資料。
       </p>
       <div style="margin-top:40px;">
         <button class="btn btn-secondary" onclick="location.reload()" style="max-width:200px;">返回首頁</button>
@@ -439,7 +438,7 @@
 
 <div id="loading">
   <div class="spinner"></div>
-  <p style="margin-top:15px; font-weight:bold; color:#0288D1;">資料處理中...</p>
+  <p style="margin-top:15px; font-weight:bold; color:#0288D1;">資料上傳中...</p>
 </div>
 
 <script>
@@ -584,9 +583,9 @@
     if(GAS_API_URL.includes("請在此填入")) return alertMsg('系統未設定正確的 API 網址');
     
     const feedback = document.getElementById('feedback').value.trim();
-    if(feedback.length < 50 || feedback.length > 100) {
-      return alertMsg('心得字數請介於 50 - 100 字之間');
-    }
+    // if(feedback.length < 50 || feedback.length > 100) {
+    //   return alertMsg('心得字數請介於 50 - 100 字之間');
+    // }
 
     document.getElementById('loading').style.display = 'flex';
     
